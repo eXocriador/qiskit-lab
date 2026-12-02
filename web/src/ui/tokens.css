@@ -1,0 +1,37 @@
+/* Role names Tailwind reads, and the status colours. The palette itself is in styles.css. */
+
+@theme inline {
+  --color-page: var(--surface-page);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
+  --color-lift: var(--surface-lift);
+  --color-chip: var(--surface-chip);
+  --color-scrim: var(--surface-scrim);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-ok: var(--ok);
+  --color-caution: var(--caution);
+  --color-critical: var(--critical);
+  --color-on-critical: var(--on-critical);
+}
+
+@theme {
+  --shadow-modal: 0 8px 24px light-dark(rgb(12 16 24 / 0.1), rgb(0 0 0 / 0.36)), 0 32px 80px light-dark(rgb(12 16 24 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+/* Status, repeated on every themed element like the palette: a token resolves where it is declared. */
+:root,
+.screen {
+  --ok: light-dark(#166534, #22c55e);
+  --caution: light-dark(#92400e, #f59e0b);
+  --critical: light-dark(#ad1a1a, #f26464);
+  --on-critical: var(--on-accent);
+}

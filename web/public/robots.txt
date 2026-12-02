@@ -1,0 +1,3 @@
+# Not indexed by default. A deployment that wants search engines replaces this with Allow: / and a Sitemap line.
+User-agent: *
+Disallow: /

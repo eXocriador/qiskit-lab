@@ -1,0 +1,35 @@
+{
+  "molecule": "N2/6-31g/(10e,12o)",
+  "source": "ideal",
+  "args": {
+    "source": "ideal",
+    "basis": "6-31g",
+    "ncas": 12,
+    "bond": 2.2,
+    "shots": 100000,
+    "n_reps": 1,
+    "max_dim": 100,
+    "samples_per_batch": 1000,
+    "dry_run": false
+  },
+  "qubits": 24,
+  "fci_dim": 627264,
+  "valid_fraction": 1.0,
+  "energy": {
+    "exact": -108.78038209278608,
+    "hf": -108.2164627905899,
+    "ccsd": -108.87636951734238,
+    "sqd": -108.72090392296586
+  },
+  "error_mha": {
+    "hf": 563.919,
+    "ccsd": -95.987,
+    "sqd": 59.478
+  },
+  "subspace_dim": 8836,
+  "sqd_history": [
+    -108.72090392296586,
+    -108.72090392296586
+  ],
+  "sqd_seconds": 1.8
+}

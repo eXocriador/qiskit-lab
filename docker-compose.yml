@@ -1,0 +1,85 @@
+# Local stack: the web app, the calibration collector and Postgres for the observatory.
+#   cp .env.example .env && echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
+#   docker compose up --build
+# Then open http://localhost:8000. Without a token the observatory shows the calibration snapshots that ship
+# with qiskit-ibm-runtime.
+name: quantum-lab
+
+x-app: &app
+  build:
+    context: .
+    # The app image without the test gates (the Dockerfile's last stage runs them): a first start in minutes.
+    target: runtime
+  image: quantum-lab:local
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  # The code and the venv are read-only; the forkserver socket and the collector's heartbeat live in /tmp.
+  read_only: true
+  tmpfs:
+    - /tmp
+  pids_limit: 256
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    DATABASE_URL: postgres://lab:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (README, Quick start)}@db:5432/lab?sslmode=disable
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (README, Quick start)}
+      POSTGRES_DB: lab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lab", "-d", "lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    <<: *app
+    command: ["dbmate", "--no-dump-schema", "up"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    # The web process parses visitors' circuits; only the collector needs the IBM token.
+    environment:
+      <<: *app-env
+      IBM_QUANTUM_TOKEN: ""
+      IBM_QUANTUM_INSTANCE: ""
+    # The heaviest lab run peaks near 350 MiB (app, forkserver and the run's child).
+    mem_limit: 512m
+    ports:
+      # Loopback only. Exposing it to a network: put a reverse proxy with a rate limit in front (SECURITY.md).
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.observatory.collect", "--every", "6h"]
+    # Room for a live IBM read of every device; collecting the shipped snapshots peaks near 200 MiB.
+    mem_limit: 1536m
+    healthcheck:
+      # The collector touches a heartbeat file every 30 s; the image's HTTP check does not apply here.
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/observatory-heartbeat') < 120 else 1)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

@@ -1,0 +1,42 @@
+/*
+ * The source is told by form: a simulated "measurement" is ink, hollow and hatched; one from the processor is
+ * live data, so it is solid and in the signal colour. The forecast is the reference series, dashed.
+ */
+.probes {
+  --probe-predicted: var(--ref);
+  --probe-simulated: var(--text-primary);
+  --probe-ibm: var(--signal-mark);
+}
+
+.probe-hatch {
+  background-image: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 0 6px);
+}
+
+.probe-progress {
+  animation: probe-progress 1.2s ease-in-out infinite;
+  transform-origin: left;
+}
+
+@keyframes probe-progress {
+  0% {
+    transform: scaleX(0.05) translateX(0);
+  }
+  50% {
+    transform: scaleX(0.5) translateX(60%);
+  }
+  100% {
+    transform: scaleX(0.05) translateX(1900%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .probe-progress {
+    animation: none;
+  }
+}
+
+/* A simulated measurement is not live data, so its meters are ink, not the signal. */
+[data-sim] .meter[data-tone="signal"] {
+  --meter-on: var(--text-primary);
+  --meter-off: var(--seg-off);
+}

@@ -1,0 +1,19 @@
+# Allowlist: the build context is only what the Dockerfile copies.
+*
+!pyproject.toml
+!uv.lock
+!app/
+!chem/
+!db/
+!results/
+!scripts/
+!tests/
+!web/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+web/node_modules/
+web/dist/
+**/.env
+**/.env.*

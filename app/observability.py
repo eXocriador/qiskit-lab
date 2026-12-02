@@ -1,0 +1,29 @@
+import os
+from typing import Any
+
+from app.redact import redact_event
+
+
+def _scrub(event: Any, _hint: Any) -> Any:
+    return redact_event(event)
+
+
+def init_sentry() -> bool:
+    dsn = os.environ.get("SENTRY_DSN", "").strip()
+    if not dsn:
+        return False
+    import sentry_sdk
+
+    # Errors only: no traces, no request data.
+    sentry_sdk.init(
+        dsn=dsn,
+        release=os.environ.get("APP_VERSION") or None,
+        traces_sample_rate=0,
+        send_default_pii=False,
+        max_breadcrumbs=0,
+        # Frame locals would carry DATABASE_URL and IBM_QUANTUM_TOKEN out of the collector.
+        include_local_variables=False,
+        # Exception messages from a client library can still quote a URL or a header.
+        before_send=_scrub,
+    )
+    return True

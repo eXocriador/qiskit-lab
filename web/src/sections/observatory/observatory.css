@@ -1,0 +1,38 @@
+/*
+ * The chip map ramp is one hue: a good qubit is lit in the signal colour and glows, a weak one fades to the
+ * neutral chip surface. Broken things are told by form (hollow, dashed), not by a second hue.
+ */
+.obs {
+  --map-hi: var(--signal-mark);
+  --map-lo: var(--surface-chip);
+  --map-edge: var(--line-strong);
+  --map-dead: var(--line-heavy);
+  --map-glow: drop-shadow(0 0 3px color-mix(in oklab, var(--signal) 70%, transparent));
+}
+
+.obs-glow {
+  filter: var(--map-glow);
+}
+
+.obs-progress {
+  animation: obs-progress 1.2s ease-in-out infinite;
+  transform-origin: left;
+}
+
+@keyframes obs-progress {
+  0% {
+    transform: scaleX(0.05) translateX(0);
+  }
+  50% {
+    transform: scaleX(0.5) translateX(60%);
+  }
+  100% {
+    transform: scaleX(0.05) translateX(1900%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-progress {
+    animation: none;
+  }
+}

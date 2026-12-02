@@ -1,0 +1,91 @@
+[project]
+name = "qiskit-lab"
+version = "0.1.0"
+description = "Quantum Lab: a circuit lab with real-chip noise, an IBM calibration observatory and an N2 SQD experiment"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.143.0",
+    "psycopg[binary]>=3.3.6",
+    "qiskit>=2.5.2",
+    "qiskit-aer>=0.17.2",
+    "qiskit-ibm-runtime>=0.50.0",
+    "sentry-sdk>=2.75.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+chem = [
+    "ffsim>=0.0.84",
+    "pyscf>=2.14.0",
+    "qiskit-addon-sqd>=0.14.0",
+]
+dev = [
+    "httpx>=0.28.1",
+    "mypy>=1.19.0",
+    "pytest>=9.1.1",
+    "ruff==0.17.0",
+]
+
+[tool.uv]
+# The project is an application, run from its working tree; it is never built or installed as a package.
+package = false
+
+[tool.ruff]
+line-length = 120
+# py313 syntax: the formatter keeps `except (A, B):` parenthesised; 3.14's bare form reads as a Python 2 bug.
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "C4", "SIM", "RUF", "PL", "PTH", "ASYNC", "LOG", "G"]
+ignore = [
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004",  # size heuristics; reviewed by hand
+    "PLC0415",  # lazy imports keep qiskit, psycopg and sentry out of processes that do not need them
+    "RUF001", "RUF002", "RUF003",  # ⟩, →, … and − are intended in strings and docs
+    "PTH123",  # open() is fine for /proc and small files
+    "S311",  # `random` picks simulator seeds, not secrets
+    "PLR0917",  # FastAPI handlers take their query parameters positionally
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "PLW0603"]
+"scripts/**" = ["T201"]
+# The stores interpolate only module-level column lists and constants; every value is a query parameter, and a
+# metric name goes through psycopg.sql.Identifier after a whitelist check.
+# The forkserver preload sets the thread-pool env before numpy and qiskit load.
+"app/lab/child.py" = ["E402"]
+"app/observatory/store.py" = ["S608"]
+"app/probes/store.py" = ["S608"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.14"
+files = ["app", "chem", "scripts", "tests"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+strict_equality = true
+no_implicit_reexport = true
+
+[[tool.mypy.overrides]]
+# Scientific libraries without type information.
+module = ["qiskit.*", "qiskit_aer.*", "qiskit_ibm_runtime.*", "qiskit_addon_sqd.*", "pyscf.*", "ffsim.*", "scipy.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Tests read values they have just stored or computed; a None there fails the test at runtime, so narrowing every
+# Optional by hand would only add noise.
+module = ["test_app", "test_chem", "test_lab", "test_observatory", "test_observatory_db", "test_probes", "test_probes_db", "test_extras", "test_hardening"]
+disable_error_code = ["union-attr", "index", "operator", "type-var"]
+# Test functions and fixtures are checked inside (check_untyped_defs) but not required to carry annotations.
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

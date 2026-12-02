@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned by full commit SHA; the comment is the release it points at (Dependabot keeps both current).
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          version: "0.13.0"
+      - run: uv python install
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run --frozen ruff check . && uv run --frozen ruff format --check .
+      - name: Type check
+        run: uv run --frozen mypy
+      - name: Tests
+        run: uv run --frozen pytest -q
+      - name: Dependency audit (pip-audit)
+        run: |
+          uv export --frozen --all-groups --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit==2.10.0 --strict --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Dependency audit (runtime packages)
+        run: npm audit --omit=dev --audit-level=low
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The default (last) stage: the runtime image after every gate inside Docker.
+      - run: docker build -t quantum-lab:ci .
+      - name: The image starts and answers its health check
+        run: |
+          docker run -d --name lab -p 8000:8000 quantum-lab:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health/ready; then exit 0; fi
+            sleep 2
+          done
+          docker logs lab
+          exit 1
