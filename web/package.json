@@ -15,11 +15,11 @@
     "lint": "oxlint --deny-warnings src"
   },
   "dependencies": {
-    "@radix-ui/react-tooltip": "1.4.1",
+    "@radix-ui/react-tooltip": "1.4.2",
     "clsx": "^2.1.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
