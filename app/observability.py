@@ -19,10 +19,22 @@ def init_sentry() -> bool:
         dsn=dsn,
         release=os.environ.get("APP_VERSION") or None,
         traces_sample_rate=0,
-        send_default_pii=False,
         max_breadcrumbs=0,
-        # Frame locals would carry DATABASE_URL and IBM_QUANTUM_TOKEN out of the collector.
-        include_local_variables=False,
+        # Every category defaults to on in SDK 3, so each is named. Frame locals would carry DATABASE_URL and
+        # IBM_QUANTUM_TOKEN out of the collector; bodies, cookies, headers and query strings carry credentials.
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "off"}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "queues": False,
+            "stack_frame_variables": False,
+            "graphql": {"document": False, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+        },
         # Exception messages from a client library can still quote a URL or a header.
         before_send=_scrub,
     )
