@@ -14,8 +14,8 @@ function Best({ chip }: { chip: DeviceRow }) {
   const t = useHomeT();
   const locale = LOCALE[useLang()];
   const s = chip.summary;
-  const two = oneIn(s.two_q_error, locale);
-  const read = oneIn(s.readout_error, locale);
+  const two = oneIn(s.two_q_error);
+  const read = oneIn(s.readout_error);
   const facts = [
     two && t.chipFails(two),
     read && t.chipReadout(read),
@@ -51,7 +51,6 @@ function Best({ chip }: { chip: DeviceRow }) {
 
 function Chips() {
   const t = useHomeT();
-  const locale = LOCALE[useLang()];
   const { data } = useData<DeviceList>(paths.devices());
   const chips = data
     ? [...data.devices].sort((a, b) => (b.health?.score ?? 0) - (a.health?.score ?? 0) || (a.summary.two_q_error ?? 1) - (b.summary.two_q_error ?? 1)).slice(0, 4)
@@ -78,7 +77,7 @@ function Chips() {
         </p>
         <ul className="grid md:grid-cols-3 lg:grid-cols-1">
           {chips.slice(1).map((d) => {
-            const n = oneIn(d.summary.two_q_error, locale);
+            const n = oneIn(d.summary.two_q_error);
             return (
               <li key={d.name} className="fade-in border-t border-line md:not-first:border-l lg:not-first:border-l-0">
                 <a href={hashOf('machines', d.name)} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 px-5 py-4 transition-colors hover:bg-lift focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-7">
@@ -103,7 +102,7 @@ export function Home() {
   const names = DICTS[useLang()];
   return (
     <>
-      <section className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_34rem] lg:py-4" aria-labelledby="home-title">
+      <section className="grid items-center gap-x-16 gap-y-8 lg:py-4 xl:grid-cols-[minmax(0,1fr)_34rem]" aria-labelledby="home-title">
         <div className="grid gap-5 sm:gap-6">
           <h1 id="home-title" className="display">{t.title}</h1>
           <p className="lead text-ink-secondary">{t.lead}</p>
@@ -114,7 +113,9 @@ export function Home() {
             </ButtonLink>
           </div>
         </div>
-        <HeroCircuit />
+        <div className="w-full min-w-0 max-w-[40rem] xl:max-w-none">
+          <HeroCircuit />
+        </div>
       </section>
 
       <nav className="grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4" aria-label={names.sections}>

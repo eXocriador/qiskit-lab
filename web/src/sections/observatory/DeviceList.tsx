@@ -3,9 +3,10 @@ import { Button, Meter, Panel, Tag } from '../../ui';
 import { rich, useMachinesT } from '../machines/i18n';
 import { paths, type Device, type DeviceList as List, type DeviceRow } from './api';
 import { useLocale, useObsT } from './i18n';
-import { byHealth, fmtDate, fmtError, fmtUs, oneIn } from './logic';
+import { byHealth, fmtError, fmtUs, oneIn } from './logic';
 import { MiniMap } from './MiniMap';
 import { useData } from './useData';
+import { formatDate } from '../../ui/format';
 
 const N = ({ children }: { children: React.ReactNode }) => <b className="num font-medium text-ink">{children}</b>;
 
@@ -27,8 +28,8 @@ function Best({ row, onOpen }: { row: DeviceRow; onOpen: (name: string) => void 
   const m = useMachinesT();
   const locale = useLocale();
   const spec = useSpec();
-  const twoQ = oneIn(row.summary.two_q_error, locale);
-  const readout = oneIn(row.summary.readout_error, locale);
+  const twoQ = oneIn(row.summary.two_q_error);
+  const readout = oneIn(row.summary.readout_error);
   const facts = [
     twoQ && rich(m.failsTwoQ, { n: <N>{twoQ}</N> }),
     readout && rich(m.failsReadout, { n: <N>{readout}</N> }),
@@ -88,7 +89,7 @@ function Other({ row, onOpen, onPrefetch }: { row: DeviceRow; onOpen: (name: str
   const m = useMachinesT();
   const locale = useLocale();
   const spec = useSpec();
-  const twoQ = oneIn(row.summary.two_q_error, locale);
+  const twoQ = oneIn(row.summary.two_q_error);
   return (
     <li className="border-t border-line first:border-t-0 lg:first:border-t">
       <button
@@ -192,7 +193,7 @@ export function DeviceList({ list, onOpen, onPrefetch }: { list: List; onOpen: (
                     </span>
                   </td>
                   <td className="num hidden px-4 py-3 text-[0.8125rem] whitespace-nowrap text-ink-secondary md:table-cell">
-                    {fmtDate(d.calibrated_at, locale, false)}
+                    {formatDate(d.calibrated_at)}
                   </td>
                   <td className="num px-4 py-3 text-right text-[0.8125rem] text-ink">{fmtError(d.summary.two_q_error, locale)}</td>
                   <td className="num hidden px-4 py-3 text-right text-[0.8125rem] sm:table-cell">{fmtError(d.summary.readout_error, locale)}</td>

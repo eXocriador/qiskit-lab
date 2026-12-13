@@ -9,8 +9,9 @@ import { SourceTag } from './DeviceList';
 import { Drift, type DriftPoint } from './Drift';
 import { useLocale, useObsT } from './i18n';
 import { chipLayout } from './layout';
-import { DAYS, FIRST_DAYS, fmtDate, fmtError, fmtUs, maxChain, oneIn, QUBIT_METRICS, type QubitMetric } from './logic';
+import { DAYS, FIRST_DAYS, fmtError, fmtUs, maxChain, oneIn, QUBIT_METRICS, type QubitMetric } from './logic';
 import { useData } from './useData';
+import { formatDateTime } from '../../ui/format';
 
 export function DevicePage({
   device,
@@ -50,8 +51,8 @@ export function DevicePage({
     [t.statBroken, s ? String(s.edges_broken) : '—'],
   ];
 
-  const twoQ = oneIn(s?.two_q_error ?? null, locale);
-  const readout = oneIn(s?.readout_error ?? null, locale);
+  const twoQ = oneIn(s?.two_q_error ?? null);
+  const readout = oneIn(s?.readout_error ?? null);
   const say = [twoQ && rich(m.failsTwoQ, { n: <b className="num font-medium">{twoQ}</b> }), readout && rich(m.failsReadout, { n: <b className="num font-medium">{readout}</b> })].filter(
     (x) => !!x,
   );
@@ -73,7 +74,7 @@ export function DevicePage({
               <SourceTag source={device.source} />
             </div>
             <p className="cap">
-              {[device.processor, `${device.num_qubits} ${t.colQubits.toLowerCase()}`].filter(Boolean).join(', ')} · {t.calibrated(fmtDate(device.calibrated_at, locale))}
+              {[device.processor, `${device.num_qubits} ${t.colQubits.toLowerCase()}`].filter(Boolean).join(', ')} · {t.calibrated(formatDateTime(device.calibrated_at))}
             </p>
             {say.length > 0 && (
               <ul className="grid gap-1 text-[1.0625rem] leading-snug text-ink">
@@ -184,7 +185,7 @@ function SelectedHistory({
             const v = ev.target.value === '' ? null : Math.round(Number(ev.target.value));
             onSelect(v === null || !(v >= 0 && v < device.num_qubits) ? null : { kind: 'qubit', q: v });
           }}
-          className="num h-10 w-20 rounded-control bg-sunken px-3 text-sm text-ink shadow-[inset_0_0_0_1px_var(--line)] focus-visible:outline-2 focus-visible:outline-focus"
+          className="num h-10 w-20 rounded-control bg-sunken px-3 text-sm text-ink shadow-[inset_0_0_0_1px_var(--line-field)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         />
         {selected && (
           <>

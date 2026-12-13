@@ -81,10 +81,6 @@ export function fmtMha(v: number): string {
   return s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
 }
 
-export function fmtInt(n: number, locale: string): string {
-  return n.toLocaleString(locale);
-}
-
 export function pct(part: number, whole: number): string {
   const p = (100 * part) / whole;
   return p >= 10 ? p.toFixed(0) : p >= 1 ? p.toFixed(1) : p.toFixed(2);

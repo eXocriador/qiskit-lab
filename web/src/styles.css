@@ -34,6 +34,8 @@
   --line: light-dark(rgb(12 16 24 / 0.1), rgb(255 255 255 / 0.09));
   --line-strong: light-dark(rgb(12 16 24 / 0.2), rgb(255 255 255 / 0.17));
   --line-heavy: light-dark(rgb(12 16 24 / 0.42), rgb(255 255 255 / 0.36));
+  /* The edge of a text field: 3:1 against what it sits on. */
+  --line-field: light-dark(rgb(12 16 24 / 0.52), rgb(255 255 255 / 0.4));
   --text-primary: light-dark(#0c1017, #f3f5f8);
   --text-secondary: light-dark(#474f5e, #a7afbc);
   --text-tertiary: light-dark(#5f6776, #828b99);
@@ -63,6 +65,7 @@
 @theme inline {
   --color-key: var(--surface-key);
   --color-line-heavy: var(--line-heavy);
+  --color-line-field: var(--line-field);
   --color-signal: var(--signal);
   --color-on-signal: var(--on-signal);
   --color-signal-mark: var(--signal-mark);

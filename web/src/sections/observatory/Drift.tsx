@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Source } from './api';
-import { useLocale, useObsT } from './i18n';
-import { fmtDate } from './logic';
+import { useObsT } from './i18n';
+import { formatDate, formatDateTime } from '../../ui/format';
 
 export interface DriftPoint {
   at: string;
@@ -25,7 +25,6 @@ function niceTicks(lo: number, hi: number, count = 3): number[] {
 /** One metric over calibrations. A snapshot point is hollow, a live IBM point is filled. */
 export function Drift({ label, points, format }: { label: string; points: DriftPoint[]; format: (v: number) => string }) {
   const t = useObsT();
-  const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
@@ -79,11 +78,11 @@ export function Drift({ label, points, format }: { label: string; points: DriftP
               </g>
             ))}
             <text x={PAD.left} y={H - 6} className="num fill-ink-tertiary text-[0.65rem]">
-              {fmtDate(pts[0]!.at, locale, false)}
+              {formatDate(pts[0]!.at)}
             </text>
             {pts.length > 1 && (
               <text x={w - PAD.right} y={H - 6} textAnchor="end" className="num fill-ink-tertiary text-[0.65rem]">
-                {fmtDate(pts[pts.length - 1]!.at, locale, false)}
+                {formatDate(pts[pts.length - 1]!.at)}
               </text>
             )}
             {pts.length > 1 && (
@@ -116,7 +115,7 @@ export function Drift({ label, points, format }: { label: string; points: DriftP
             className="pointer-events-none absolute z-10 w-max -translate-x-1/2 -translate-y-full rounded-control bg-raised px-2.5 py-1.5 text-xs text-ink shadow-float"
             style={{ left: px(times[hover!]!), top: py(hp.value) - 8 }}
           >
-            <div className="text-ink-tertiary">{fmtDate(hp.at, locale)}</div>
+            <div className="text-ink-tertiary">{formatDateTime(hp.at)}</div>
             <div className="num font-medium">{format(hp.value)}</div>
             <div className="text-ink-tertiary">{t[`source_${hp.source}`]}</div>
           </div>

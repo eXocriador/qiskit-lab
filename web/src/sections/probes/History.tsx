@@ -1,9 +1,10 @@
 import { Panel } from '../../ui';
 import type { Family, Run } from './api';
-import { useLocale, useProbeT } from './i18n';
-import { fmtDate, history, pp, type HistoryPoint } from './logic';
+import { useProbeT } from './i18n';
+import { history, pp, type HistoryPoint } from './logic';
 import { SourceBadge } from './SourceBadge';
 import { useWidth } from './useWidth';
+import { formatDate, formatDateTime } from '../../ui/format';
 
 const H = 96;
 const PAD = { top: 8, right: 10, bottom: 8, left: 52 };
@@ -11,7 +12,6 @@ const FAMILIES: Family[] = ['bell', 'ghz', 'mirror'];
 
 function GapLine({ label, points }: { label: string; points: HistoryPoint[] }) {
   const t = useProbeT();
-  const locale = useLocale();
   const [box, w] = useWidth<HTMLDivElement>();
   const times = points.map((p) => Date.parse(p.at));
   const t0 = Math.min(...times);
@@ -54,7 +54,7 @@ function GapLine({ label, points }: { label: string; points: HistoryPoint[] }) {
                 stroke={`var(--probe-${p.source})`}
                 strokeWidth={1.5}
               >
-                <title>{`${fmtDate(p.at, locale)} · ${t[`source_${p.source}`]} · ${pp(p.gap, t.pp)}`}</title>
+                <title>{`${formatDateTime(p.at)} · ${t[`source_${p.source}`]} · ${pp(p.gap, t.pp)}`}</title>
               </circle>
             ))}
           </svg>
@@ -66,7 +66,6 @@ function GapLine({ label, points }: { label: string; points: HistoryPoint[] }) {
 
 export function History({ runs }: { runs: Run[] }) {
   const t = useProbeT();
-  const locale = useLocale();
   return (
     <section className="grid gap-4" aria-labelledby="probe-history">
       <h3 id="probe-history" className="title" title={t.historyHint}>
@@ -99,11 +98,11 @@ export function History({ runs }: { runs: Run[] }) {
           <tbody>
             {runs.map((r) => (
               <tr key={r.id} className="border-t border-line">
-                <td className="num px-4 py-2.5 text-[0.8125rem] whitespace-nowrap">{fmtDate(r.created_at, locale)}</td>
+                <td className="num px-4 py-2.5 text-[0.8125rem] whitespace-nowrap">{formatDateTime(r.created_at)}</td>
                 <td className="px-4 py-2.5">
                   <SourceBadge source={r.source} />
                 </td>
-                <td className="num hidden px-4 py-2.5 text-[0.8125rem] whitespace-nowrap text-ink-secondary sm:table-cell">{fmtDate(r.calibrated_at, locale, false)}</td>
+                <td className="num hidden px-4 py-2.5 text-[0.8125rem] whitespace-nowrap text-ink-secondary sm:table-cell">{formatDate(r.calibrated_at)}</td>
                 {FAMILIES.map((f) => {
                   const g = history([r], f)[0];
                   return (

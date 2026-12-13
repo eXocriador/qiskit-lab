@@ -75,6 +75,27 @@
   transition-timing-function: var(--motion-ease-out);
 }
 
+/* The boot mark beside #root: nothing for 800 ms, then the mark, gone with the first frame (ui-craft §4). */
+@keyframes boot-in {
+  from {
+    opacity: 0;
+  }
+}
+@layer base {
+  [data-boot] {
+    position: fixed;
+    inset: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: auto;
+    pointer-events: none;
+    animation: boot-in var(--motion-panel) var(--motion-ease-out) 800ms backwards;
+  }
+  #root:not(:empty) ~ [data-boot] {
+    display: none;
+  }
+}
+
 /* `useScreen` focuses the page heading after a switch; the heading is a landing point, not a control. */
 @layer base {
   h1[tabindex="-1"]:focus {

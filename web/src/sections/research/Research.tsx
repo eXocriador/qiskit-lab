@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type Run } from '../../api';
-import { LOCALE, useLang } from '../../i18n';
 import { useT } from './i18n';
-import { bonds, convergence, fmtInt, fmtMha, latestBySource, pct, rows, runDate, SOURCES, takeaways } from './logic';
+import { bonds, convergence, fmtMha, latestBySource, pct, rows, runDate, SOURCES, takeaways } from './logic';
 import { Convergence, type Series } from './Convergence';
 import { ErrorChart, Mark } from './ErrorChart';
 import { Button, Panel, Segmented } from '../../ui';
+import { formatDateTime, formatNumber } from '../../ui/format';
 
 /** Below this bond length (Å) N2 counts as near equilibrium (r_e ≈ 1.10 Å). */
 const STRETCHED_FROM = 1.5;
 
 export function Research() {
   const t = useT();
-  const locale = LOCALE[useLang()];
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [bond, setBond] = useState<number | null>(null);
@@ -107,7 +106,7 @@ export function Research() {
         <div className="grid max-w-[68ch] gap-3 text-[0.9375rem] leading-relaxed text-pretty text-ink-secondary">
           <p>{t.sqdLead}</p>
           <p>{t.bondHint}</p>
-          {first && <p>{t.sqdSetup(first.molecule, first.qubits, fmtInt(first.fci_dim, locale), first.args.max_dim)}</p>}
+          {first && <p>{t.sqdSetup(first.molecule, first.qubits, formatNumber(first.fci_dim), first.args.max_dim)}</p>}
         </div>
         {series.length > 0 && (
           <Panel className="fade-in min-w-0 p-4 sm:p-6">
@@ -122,8 +121,6 @@ export function Research() {
 
 function RunsTable({ runs }: { runs: Run[] }) {
   const t = useT();
-  const locale = LOCALE[useLang()];
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="grid min-w-0 gap-2">
       <h3 className="text-base font-medium text-ink">{t.runs}</h3>
@@ -145,7 +142,7 @@ function RunsTable({ runs }: { runs: Run[] }) {
           <tbody>
             {runs.map((r) => (
               <tr key={r.id} className="border-t border-line">
-                <td className="num px-4 py-2.5 text-[0.8125rem] whitespace-nowrap text-ink-secondary">{date.format(runDate(r.id))}</td>
+                <td className="num px-4 py-2.5 text-[0.8125rem] whitespace-nowrap text-ink-secondary">{formatDateTime(runDate(r.id))}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap">
                   <span className="flex items-center gap-2">
                     <Mark method={r.source} className="size-2.5" />
@@ -155,7 +152,7 @@ function RunsTable({ runs }: { runs: Run[] }) {
                 </td>
                 <td className="num px-4 py-2.5 text-right text-[0.8125rem]">{r.qubits}</td>
                 <td className="num px-4 py-2.5 text-right text-[0.8125rem] whitespace-nowrap">
-                  {fmtInt(r.subspace_dim, locale)}{' '}
+                  {formatNumber(r.subspace_dim)}{' '}
                   <span className="text-xs text-ink-tertiary">({pct(r.subspace_dim, r.fci_dim)}%)</span>
                 </td>
                 <td className="num px-4 py-2.5 text-right text-[0.8125rem]">{(100 * r.valid_fraction).toFixed(1)}%</td>

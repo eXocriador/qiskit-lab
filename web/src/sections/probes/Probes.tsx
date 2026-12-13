@@ -5,20 +5,20 @@ import { rich } from '../machines/i18n';
 import { load, paths, peek, ProbeError, type Devices, type Latest, type ResultFull, type Run, type Runs } from './api';
 import { GapChart } from './GapChart';
 import { History } from './History';
-import { useLocale, useProbeT } from './i18n';
-import { fmtDate, ghzSeries, meanMiss, mirrorSeries, pct, pickDevice, pp } from './logic';
+import { useProbeT } from './i18n';
+import { ghzSeries, meanMiss, mirrorSeries, pct, pickDevice, pp } from './logic';
 import './probes.css';
 import { SourceBadge } from './SourceBadge';
+import { formatDateTime } from '../../ui/format';
 
 const needs = (device: string) => [paths.runs(device), paths.latest(device)];
 
 function Verdict({ run }: { run: Run<ResultFull> }) {
   const t = useProbeT();
-  const locale = useLocale();
   const sim = run.source === 'simulated';
   const miss = meanMiss(run.results);
   const facts = [
-    `${t.calibration(fmtDate(run.calibrated_at, locale))} (${t[`calibration_${run.calibration_source}`]})`,
+    `${t.calibration(formatDateTime(run.calibrated_at))} (${t[`calibration_${run.calibration_source}`]})`,
     t.shots(run.shots),
     ...(run.seconds_used !== null ? [t.seconds(run.seconds_used.toFixed(1))] : []),
     ...(run.job_id ? [t.job(run.job_id)] : []),

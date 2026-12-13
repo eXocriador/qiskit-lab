@@ -162,5 +162,12 @@ describe('tokens.css contrast', () => {
         expect(ratio, `${theme}: ${label} is ${ratio.toFixed(2)}:1, floor ${floor}:1`).toBeGreaterThanOrEqual(floor);
       });
     }
+
+    it(`${theme}: a field's edge ≥ 3:1 on the page and on a panel`, () => {
+      for (const on of ['--surface-page', '--surface-raised']) {
+        const surface = color(on, theme);
+        expect(contrast(over(color('--line-field', theme), surface), surface)).toBeGreaterThanOrEqual(3);
+      }
+    });
   }
 });

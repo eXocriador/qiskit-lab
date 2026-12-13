@@ -6,7 +6,7 @@ export const NAME = 'Quantum Lab';
 
 export const LANGS = ['uk', 'ru', 'en'] as const;
 export type Lang = (typeof LANGS)[number];
-export const LANG_LABEL: Record<Lang, string> = { uk: 'UA', ru: 'RU', en: 'EN' };
+export const LANG_LABEL: Record<Lang, string> = { uk: 'uk', ru: 'ru', en: 'en' };
 
 const en = {
   langPicker: 'Language',

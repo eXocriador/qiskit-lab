@@ -82,7 +82,7 @@ export function CodeView({ circuit, onEdit }: { circuit: Circuit; onEdit: (c: Ci
               rows={rows}
               aria-label={t.code_qasm}
               aria-invalid={!!live?.error}
-              className={cn(box, 'resize-y focus-visible:outline-2 focus-visible:outline-focus', live?.error && 'shadow-[inset_0_0_0_1px_var(--critical)]')}
+              className={cn(box, 'resize-y shadow-[inset_0_0_0_1px_var(--line-field)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus', live?.error && 'shadow-[inset_0_0_0_1px_var(--critical)]')}
             />
             <p className={cn('min-h-5 text-[0.8125rem]', live?.error ? 'text-critical' : 'text-ink-tertiary')} role={live?.error ? 'alert' : undefined}>
               {live?.error ? t.qasmError(live.error.line, live.error.message) : t.qasmEdit}

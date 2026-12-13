@@ -84,11 +84,6 @@ export function tickPct(v: number, ticks: number[]): string {
   return `${(v * 100).toFixed(digits)}%`;
 }
 
-export function fmtDate(iso: string, locale: string, time = true): string {
-  const d = new Date(iso);
-  return d.toLocaleString(locale, time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
-}
-
 export function niceTicks(lo: number, hi: number, count = 4): number[] {
   if (lo === hi) return [lo];
   const step0 = (hi - lo) / count;

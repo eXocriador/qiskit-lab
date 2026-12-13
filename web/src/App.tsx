@@ -177,7 +177,7 @@ export function App() {
                     onClick={() => switchLang(l)}
                     className={cn(
                       'transition-press min-h-10 min-w-9 rounded-control px-1.5 text-[0.8125rem] font-medium active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-focus',
-                      l === lang ? 'text-ink' : 'text-ink-tertiary hover:text-ink',
+                      l === lang ? 'bg-chip text-ink' : 'text-ink-tertiary hover:text-ink',
                     )}
                   >
                     {LANG_LABEL[l]}

@@ -13,6 +13,7 @@ import { band, compare, pinnedLayout, share } from './logic';
 import { OutcomeChart } from './OutcomeChart';
 import { measured } from './presets';
 import { RunMap } from './RunMap';
+import { formatDate, formatNumber } from '../../ui/format';
 
 const SHOTS = [1000, 4000, 10000] as const;
 const DEVICE = 'qiskit-lab.build.device';
@@ -117,7 +118,6 @@ export function RunPanel({
 
   const selected = catalog?.devices.find((d) => d.name === device);
   const cmp = useMemo(() => (result ? compare(result.ideal, result.noisy) : null), [result]);
-  const fmtDate = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso));
 
   const said = result ? note?.(result) : null;
   const ranOn = result ? catalog?.devices.find((d) => d.name === result.device) : undefined;
@@ -159,7 +159,7 @@ export function RunPanel({
               </div>
             )}
           </div>
-          <Segmented mono label={t.shots} value={shots} options={SHOTS.map((s) => [s, new Intl.NumberFormat(locale).format(s)] as const)} onChange={setShots} />
+          <Segmented mono label={t.shots} value={shots} options={SHOTS.map((s) => [s, formatNumber(s)] as const)} onChange={setShots} />
           <Button variant="primary" onClick={run} disabled={busy || !catalog || tooBig || empty} className="max-sm:flex-1">
             {busy ? t.running : t.run}
           </Button>
@@ -168,7 +168,7 @@ export function RunPanel({
           {tooBig || empty ? (
             <span className="text-ink-secondary">{empty ? t.emptyRun : t.tooBig(limits!.qubits, limits!.gates)}</span>
           ) : (
-            selected && `${t.deviceLine(selected.processor, selected.num_qubits)}${selected.calibrated_at ? `. ${t.calibrated(fmtDate(selected.calibrated_at))}` : ''}`
+            selected && `${t.deviceLine(selected.processor, selected.num_qubits)}${selected.calibrated_at ? `. ${t.calibrated(formatDate(selected.calibrated_at))}` : ''}`
           )}
         </p>
       </div>
@@ -235,7 +235,7 @@ export function RunPanel({
               <div className="mx-auto w-full max-w-80">
                 <RunMap device={result.device} physical={result.transpiled.physical} layout={result.transpiled.layout} />
               </div>
-              {ranOn?.calibrated_at && <p className="cap mx-auto w-full max-w-80">{t.calibrated(fmtDate(ranOn.calibrated_at))}</p>}
+              {ranOn?.calibrated_at && <p className="cap mx-auto w-full max-w-80">{t.calibrated(formatDate(ranOn.calibrated_at))}</p>}
             </div>
           </div>
         )}

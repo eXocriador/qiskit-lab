@@ -1,4 +1,5 @@
 import { paths, type Device, type DeviceRow, type QubitCal } from './api';
+import { formatNumber } from '../../ui/format';
 
 export type QubitMetric = 'readout_error' | 't1_us' | 't2_us' | 'sx_error';
 export const QUBIT_METRICS: readonly QubitMetric[] = ['readout_error', 't1_us', 't2_us', 'sx_error'];
@@ -76,12 +77,6 @@ export function fmtMetric(metric: QubitMetric | 'error', v: number | null, local
   return metric === 't1_us' || metric === 't2_us' ? fmtUs(v, locale) : fmtError(v, locale);
 }
 
-export function fmtDate(iso: string, locale: string, withTime = true): string {
-  return new Intl.DateTimeFormat(locale, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(
-    new Date(iso),
-  );
-}
-
 export function edgeKey(a: number, b: number): string {
   return a < b ? `${a}-${b}` : `${b}-${a}`;
 }
@@ -101,9 +96,9 @@ export function edgeUsable(e: { operational: boolean; error: number | null }): b
 }
 
 /** An error rate as "1 in N", N to two significant digits. */
-export function oneIn(p: number | null, locale: string): string | null {
+export function oneIn(p: number | null): string | null {
   if (p === null || !Number.isFinite(p) || p <= 0 || p >= 0.5) return null;
   const n = 1 / p;
   const mag = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1);
-  return (Math.round(n / mag) * mag).toLocaleString(locale);
+  return formatNumber(Math.round(n / mag) * mag);
 }

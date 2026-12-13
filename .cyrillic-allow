@@ -1,0 +1,3 @@
+# Content in its own language
+web/src/sections/*/i18n-locales/uk.ts
+web/src/sections/*/i18n-locales/ru.ts
