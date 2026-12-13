@@ -82,21 +82,22 @@ export function HeroCircuit() {
           </button>
         </Tooltip>
         {[0, 1].map((q) => (
-          <GateTile
-            key={q}
-            family="measure"
-            size="lg"
-            title={t.readout(q)}
-            className={cn('col-start-5 justify-self-end', q === 0 ? 'row-start-1' : 'row-start-2', tally.last !== null && 'text-signal-text')}
-          >
-            {tally.last === null ? (
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden>
-                <path d="M4.5 16.5a7.5 7.5 0 0 1 15 0M12 16.5l4-6.5" />
-              </svg>
-            ) : (
-              <span key={total} className="fade-in text-base">{(tally.last >> q) & 1}</span>
-            )}
-          </GateTile>
+          <Tooltip key={q} text={t.readout(q)}>
+            <GateTile
+              family="measure"
+              size="lg"
+              className={cn('col-start-5 justify-self-end', q === 0 ? 'row-start-1' : 'row-start-2', tally.last !== null && 'text-signal-text')}
+            >
+              <span className="sr-only">{t.readout(q)}: </span>
+              {tally.last === null ? (
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden>
+                  <path d="M4.5 16.5a7.5 7.5 0 0 1 15 0M12 16.5l4-6.5" />
+                </svg>
+              ) : (
+                <span key={total} className="fade-in text-base">{(tally.last >> q) & 1}</span>
+              )}
+            </GateTile>
+          </Tooltip>
         ))}
       </div>
 

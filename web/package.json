@@ -15,7 +15,6 @@
     "lint": "oxlint --deny-warnings src"
   },
   "dependencies": {
-    "@radix-ui/react-tooltip": "1.4.4",
     "clsx": "^2.1.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

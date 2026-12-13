@@ -7,6 +7,7 @@ import { oneIn } from '../observatory/logic';
 import { useData } from '../observatory/useData';
 import { HeroCircuit } from './HeroCircuit';
 import { useHomeT } from './i18n';
+import { Tooltip } from '../../ui/tooltip';
 
 const ENTRIES = ['learn', 'build', 'library', 'machines'] as const;
 
@@ -85,7 +86,7 @@ function Chips() {
                     <span className="num text-sm font-medium">{d.name}</span>
                     <span className="text-[0.84375rem] text-ink-tertiary">{n ? t.chipFails(n) : t.chipLine(d.processor, d.num_qubits)}</span>
                   </span>
-                  {d.health && <span className="text-[1.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums" title={t.health}>{Math.round(d.health.score)}</span>}
+                  {d.health && <Tooltip text={t.health}><span className="text-[1.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">{Math.round(d.health.score)}</span></Tooltip>}
                   {d.health && <Meter value={d.health.score / 100} size="sm" className="col-span-2" />}
                 </a>
               </li>

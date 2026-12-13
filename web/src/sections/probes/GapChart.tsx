@@ -3,6 +3,7 @@ import type { RunSource } from './api';
 import { useProbeT } from './i18n';
 import { niceTicks, pct, successDomain, tickPct, type Point } from './logic';
 import { useWidth } from './useWidth';
+import { Tooltip } from '../../ui/tooltip';
 
 const H = 220;
 const PAD = { top: 12, right: 16, bottom: 26, left: 44 };
@@ -52,9 +53,11 @@ export function GapChart({
   return (
     <figure className="grid min-w-0 content-start gap-2">
       <figcaption className="grid gap-0.5">
-        <span className="text-[0.9375rem] font-medium text-ink" title={hint}>
-          {title}
-        </span>
+        <Tooltip text={hint}>
+          <span className="text-[0.9375rem] font-medium text-ink">
+            {title}
+          </span>
+        </Tooltip>
       </figcaption>
       <div ref={box} className="relative min-w-0" style={{ height: H }}>
         {w > 0 && points.length > 0 && (

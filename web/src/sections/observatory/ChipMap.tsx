@@ -1,4 +1,5 @@
 import { cn } from '../../ui/kit';
+import { Tooltip } from '../../ui/tooltip';
 import { useMemo, useState } from 'react';
 import type { Device, EdgeCal, QubitCal } from './api';
 import { useLocale, useObsT } from './i18n';
@@ -191,11 +192,14 @@ function Ramp({ lo, hi }: { lo: string; hi: string }) {
   return (
     <span className="num flex items-center gap-2 text-[0.75rem]">
       <span>{lo}</span>
-      <span
-        className="h-1.5 w-20 rounded-[2px]"
-        style={{ background: `linear-gradient(to right, ${heatColor(0)}, ${heatColor(0.5)}, ${heatColor(1)})` }}
-        title={`${t.better} → ${t.worse}`}
-      />
+      <Tooltip text={`${t.better} → ${t.worse}`}>
+        <span
+          role="img"
+          aria-label={`${t.better} → ${t.worse}`}
+          className="h-1.5 w-20 rounded-[2px]"
+          style={{ background: `linear-gradient(to right, ${heatColor(0)}, ${heatColor(0.5)}, ${heatColor(1)})` }}
+        />
+      </Tooltip>
       <span>{hi}</span>
     </span>
   );

@@ -5,6 +5,7 @@ import { history, pp, type HistoryPoint } from './logic';
 import { SourceBadge } from './SourceBadge';
 import { useWidth } from './useWidth';
 import { formatDate, formatDateTime } from '../../ui/format';
+import { Tooltip } from '../../ui/tooltip';
 
 const H = 96;
 const PAD = { top: 8, right: 10, bottom: 8, left: 52 };
@@ -68,9 +69,11 @@ export function History({ runs }: { runs: Run[] }) {
   const t = useProbeT();
   return (
     <section className="grid gap-4" aria-labelledby="probe-history">
-      <h3 id="probe-history" className="title" title={t.historyHint}>
-        {t.historyTitle}
-      </h3>
+      <Tooltip text={t.historyHint}>
+        <h3 id="probe-history" className="title">
+          {t.historyTitle}
+        </h3>
+      </Tooltip>
       {runs.length < 2 ? (
         <p className="text-sm text-ink-secondary">{t.historyOne}</p>
       ) : (
