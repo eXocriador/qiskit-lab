@@ -1,4 +1,5 @@
 import { cn } from '../../ui/kit';
+import { Tooltip } from '../../ui/tooltip';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LOCALE, useLang } from '../../i18n';
 import type { Circuit } from '../../quantum/circuit';
@@ -140,21 +141,21 @@ export function RunPanel({
             ) : (
               <div role="radiogroup" aria-labelledby={`${ids}device`} className="flex min-h-10 flex-wrap gap-1.5">
                 {catalog?.devices.map((d) => (
-                  <button
-                    key={d.name}
-                    type="button"
-                    role="radio"
-                    aria-checked={d.name === device}
-                    title={t.deviceLine(d.processor, d.num_qubits)}
-                    onClick={() => pickDevice(d.name)}
-                    className={cn(
-                      'fade-in num h-10 rounded-control px-3 text-[0.8125rem] transition-colors focus-visible:outline-2 focus-visible:outline-focus',
-                      // The picked chip wears the signal: it is the active state of this panel.
-                      d.name === device ? 'bg-key text-ink shadow-[inset_0_0_0_1.5px_var(--signal-mark)]' : 'text-ink-secondary shadow-[inset_0_0_0_1px_var(--line-strong)] hover:text-ink',
-                    )}
-                  >
-                    {d.name}
-                  </button>
+                  <Tooltip key={d.name} text={t.deviceLine(d.processor, d.num_qubits)}>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={d.name === device}
+                      onClick={() => pickDevice(d.name)}
+                      className={cn(
+                        'fade-in num h-10 rounded-control px-3 text-[0.8125rem] transition-colors focus-visible:outline-2 focus-visible:outline-focus',
+                        // The picked chip wears the signal: it is the active state of this panel.
+                        d.name === device ? 'bg-key text-ink shadow-[inset_0_0_0_1.5px_var(--signal-mark)]' : 'text-ink-secondary shadow-[inset_0_0_0_1px_var(--line-strong)] hover:text-ink',
+                      )}
+                    >
+                      {d.name}
+                    </button>
+                  </Tooltip>
                 ))}
               </div>
             )}
@@ -204,9 +205,11 @@ export function RunPanel({
           >
             <div className="grid content-start gap-5 p-4 sm:p-7">
               <div>
-                <p className="text-[3.5rem] leading-none font-semibold tracking-[-0.04em] tabular-nums sm:text-[3.75rem]" title={t.overlapHint}>
-                  {share(cmp.overlap, locale)}
-                </p>
+                <Tooltip text={t.overlapHint}>
+                  <p className="text-[3.5rem] leading-none font-semibold tracking-[-0.04em] tabular-nums sm:text-[3.75rem]">
+                    {share(cmp.overlap, locale)}
+                  </p>
+                </Tooltip>
                 <p className="mt-3 max-w-[34ch] text-[0.96875rem] leading-normal text-pretty">
                   {t.survives(result.device)} {bandText(t, band(cmp.overlap))}
                 </p>

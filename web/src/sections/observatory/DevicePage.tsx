@@ -1,4 +1,5 @@
 import { cn } from '../../ui/kit';
+import { Tooltip } from '../../ui/tooltip';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { Button, Meter, Panel, Segmented, Stat } from '../../ui';
 import { rich, useMachinesT } from '../machines/i18n';
@@ -84,14 +85,16 @@ export function DevicePage({
             )}
           </div>
           {row?.health && (
-            <div className="grid gap-3" title={m.healthHint}>
-              <div className="flex items-baseline gap-2.5">
-                <span className="cap">{m.health}</span>
-                <span className="num ml-auto text-[3rem] leading-[0.9] font-semibold tracking-[-0.05em] text-ink">{Math.round(row.health.score)}</span>
-                <span className="cap">{m.outOf}</span>
+            <Tooltip text={m.healthHint}>
+              <div className="grid gap-3">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="cap">{m.health}</span>
+                  <span className="num ml-auto text-[3rem] leading-[0.9] font-semibold tracking-[-0.05em] text-ink">{Math.round(row.health.score)}</span>
+                  <span className="cap">{m.outOf}</span>
+                </div>
+                <Meter value={row.health.score / 100} size="lg" />
               </div>
-              <Meter value={row.health.score / 100} size="lg" />
-            </div>
+            </Tooltip>
           )}
         </div>
       </div>

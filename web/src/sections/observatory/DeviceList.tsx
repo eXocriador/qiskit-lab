@@ -1,4 +1,5 @@
 import { cn } from '../../ui/kit';
+import { Tooltip } from '../../ui/tooltip';
 import { Button, Meter, Panel, Tag } from '../../ui';
 import { rich, useMachinesT } from '../machines/i18n';
 import { paths, type Device, type DeviceList as List, type DeviceRow } from './api';
@@ -17,9 +18,11 @@ function useSpec() {
 export function SourceTag({ source }: { source: DeviceRow['source'] }) {
   const t = useObsT();
   return (
-    <span title={t[`sourceHint_${source}`]}>
-      <Tag tone={source === 'ibm' ? 'signal' : 'neutral'}>{t[`source_${source}`]}</Tag>
-    </span>
+    <Tooltip text={t[`sourceHint_${source}`]}>
+      <span>
+        <Tag tone={source === 'ibm' ? 'signal' : 'neutral'}>{t[`source_${source}`]}</Tag>
+      </span>
+    </Tooltip>
   );
 }
 
@@ -43,19 +46,21 @@ function Best({ row, onOpen }: { row: DeviceRow; onOpen: (name: string) => void 
           <span className="cap">{spec(row)}</span>
         </div>
         {row.health && (
-          <div className="mt-3 grid gap-3" title={m.healthHint}>
-            <div className="flex items-baseline gap-2.5">
-              <span className="num text-[4.25rem] leading-[0.9] font-semibold tracking-[-0.05em] text-ink">{Math.round(row.health.score)}</span>
-              <span className="cap">
-                <span className="sr-only">{m.health} </span>
-                {m.outOf}
-              </span>
-              <Tag tone="signal" className="ml-auto self-center">
-                {m.best}
-              </Tag>
+          <Tooltip text={m.healthHint}>
+            <div className="mt-3 grid gap-3">
+              <div className="flex items-baseline gap-2.5">
+                <span className="num text-[4.25rem] leading-[0.9] font-semibold tracking-[-0.05em] text-ink">{Math.round(row.health.score)}</span>
+                <span className="cap">
+                  <span className="sr-only">{m.health} </span>
+                  {m.outOf}
+                </span>
+                <Tag tone="signal" className="ml-auto self-center">
+                  {m.best}
+                </Tag>
+              </div>
+              <Meter value={row.health.score / 100} size="lg" />
             </div>
-            <Meter value={row.health.score / 100} size="lg" />
-          </div>
+          </Tooltip>
         )}
       </div>
       <ul className="border-t border-line">
@@ -104,10 +109,12 @@ function Other({ row, onOpen, onPrefetch }: { row: DeviceRow; onOpen: (name: str
           {twoQ && <span className="text-[0.84375rem] leading-snug text-ink-secondary">{rich(m.failsTwoQ, { n: <span className="num">{twoQ}</span> })}</span>}
         </span>
         {row.health && (
-          <span className="num text-[1.75rem] leading-none font-semibold tracking-[-0.04em] text-ink" title={m.healthHint}>
-            <span className="sr-only">{m.health} </span>
-            {Math.round(row.health.score)}
-          </span>
+          <Tooltip text={m.healthHint}>
+            <span className="num text-[1.75rem] leading-none font-semibold tracking-[-0.04em] text-ink">
+              <span className="sr-only">{m.health} </span>
+              {Math.round(row.health.score)}
+            </span>
+          </Tooltip>
         )}
         {row.health && <Meter value={row.health.score / 100} size="sm" className="col-span-2" />}
       </button>
@@ -165,15 +172,21 @@ export function DeviceList({ list, onOpen, onPrefetch }: { list: List; onOpen: (
               <tr>
                 <th className="px-4 py-3 font-normal">{t.colDevice}</th>
                 <th className="hidden px-4 py-3 font-normal md:table-cell">{t.colCalibrated}</th>
-                <th className="px-4 py-3 text-right font-normal" title={t.median}>
-                  {t.colTwoQ}
-                </th>
-                <th className="hidden px-4 py-3 text-right font-normal sm:table-cell" title={t.median}>
-                  {t.colReadout}
-                </th>
-                <th className="hidden px-4 py-3 text-right font-normal sm:table-cell" title={t.median}>
-                  {t.colT1}
-                </th>
+                <Tooltip text={t.median}>
+                  <th className="px-4 py-3 text-right font-normal">
+                    {t.colTwoQ}
+                  </th>
+                </Tooltip>
+                <Tooltip text={t.median}>
+                  <th className="hidden px-4 py-3 text-right font-normal sm:table-cell">
+                    {t.colReadout}
+                  </th>
+                </Tooltip>
+                <Tooltip text={t.median}>
+                  <th className="hidden px-4 py-3 text-right font-normal sm:table-cell">
+                    {t.colT1}
+                  </th>
+                </Tooltip>
               </tr>
             </thead>
             <tbody>

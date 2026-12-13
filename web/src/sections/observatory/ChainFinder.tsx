@@ -6,6 +6,7 @@ import { paths, type Chain } from './api';
 import { useLocale, useObsT } from './i18n';
 import { fmtError } from './logic';
 import { useData } from './useData';
+import { Tooltip } from '../../ui/tooltip';
 
 export function ChainFinder({
   device,
@@ -76,13 +77,15 @@ export function ChainFinder({
             </output>
           </span>
         </div>
-        <div className={`grid min-w-0 gap-2 transition-opacity duration-(--motion-panel) ${settling ? 'opacity-60' : ''}`} title={t.successHint}>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="cap">{t.success}</span>
-            <span className="num text-2xl leading-none font-semibold tracking-tight text-ink">{chain ? fmtError(chain.fidelity, locale) : '—'}</span>
+        <Tooltip text={t.successHint}>
+          <div className={`grid min-w-0 gap-2 transition-opacity duration-(--motion-panel) ${settling ? 'opacity-60' : ''}`}>
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="cap">{t.success}</span>
+              <span className="num text-2xl leading-none font-semibold tracking-tight text-ink">{chain ? fmtError(chain.fidelity, locale) : '—'}</span>
+            </div>
+            <Meter value={chain?.fidelity ?? 0} size="lg" />
           </div>
-          <Meter value={chain?.fidelity ?? 0} size="lg" />
-        </div>
+        </Tooltip>
       </div>
       {none ? (
         <p className="min-h-10 text-sm text-ink-secondary">{t.chainNone(asked)}</p>
@@ -99,9 +102,11 @@ export function ChainFinder({
               {t.runChain}
             </ButtonLink>
           ) : (
-            <Button variant="primary" disabled title={chain ? t.runChainLimit(LAB_MAX_QUBITS) : undefined}>
-              {t.runChain}
-            </Button>
+            <Tooltip text={chain ? t.runChainLimit(LAB_MAX_QUBITS) : undefined}>
+              <Button variant="primary" disabled>
+                {t.runChain}
+              </Button>
+            </Tooltip>
           )}
         </div>
       )}
