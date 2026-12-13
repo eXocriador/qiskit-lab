@@ -1,4 +1,4 @@
-"""Against a throwaway Postgres only: TEST_DATABASE_URL, never DATABASE_URL. The image gate skips this module."""
+"""Against a throwaway Postgres only: TEST_DATABASE_URL, never DATABASE_URL. The image build skips this module."""
 
 import os
 import re
@@ -9,6 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 URL = os.environ.get("TEST_DATABASE_URL", "").strip()
+if not URL and os.environ.get("CI"):
+    # `deploy.sh test` (DB_TESTS) and CI set CI: a missing database there is a failure, not a skip.
+    raise RuntimeError("TEST_DATABASE_URL is not set, and CI is: the Postgres tests would skip silently")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL is not set")
 
 MIGRATIONS = Path(__file__).parent.parent / "db" / "migrations"

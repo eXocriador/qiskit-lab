@@ -1,6 +1,6 @@
 """Against a throwaway Postgres only: TEST_DATABASE_URL, never DATABASE_URL, so a real database is never wiped.
 
-The image gate has no such variable and skips the module.
+The image build has no such variable and skips the module.
 """
 
 import os
@@ -14,6 +14,9 @@ import pytest
 from app.observatory.model import Snapshot
 
 URL = os.environ.get("TEST_DATABASE_URL", "").strip()
+if not URL and os.environ.get("CI"):
+    # `deploy.sh test` (DB_TESTS) and CI set CI: a missing database there is a failure, not a skip.
+    raise RuntimeError("TEST_DATABASE_URL is not set, and CI is: the Postgres tests would skip silently")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL is not set")
 
 MIGRATION = next((Path(__file__).parent.parent / "db" / "migrations").glob("*_observatory.sql"))
