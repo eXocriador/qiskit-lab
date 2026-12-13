@@ -1,4 +1,5 @@
 import { cn } from '../../ui/kit';
+import { Tooltip } from '../../ui/tooltip';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Meter, Panel, Segmented } from '../../ui';
 import { rich } from '../machines/i18n';
@@ -26,9 +27,11 @@ function Verdict({ run }: { run: Run<ResultFull> }) {
   return (
     <div className="grid gap-4">
       {miss && (
-        <p className="max-w-[40ch] text-[1.375rem] leading-snug font-medium tracking-[-0.02em] text-balance text-ink" title={t.verdictHint}>
-          {rich(t.verdict, { n: <span className="num">{miss.n}</span>, pp: <><span className="num">{(miss.miss * 100).toFixed(1)}</span>&nbsp;{t.pp}</> })}
-        </p>
+        <Tooltip text={t.verdictHint}>
+          <p className="max-w-[40ch] text-[1.375rem] leading-snug font-medium tracking-[-0.02em] text-balance text-ink">
+            {rich(t.verdict, { n: <span className="num">{miss.n}</span>, pp: <><span className="num">{(miss.miss * 100).toFixed(1)}</span>&nbsp;{t.pp}</> })}
+          </p>
+        </Tooltip>
       )}
       <div
         className={cn(
@@ -68,9 +71,11 @@ function Table({ run }: { run: Run<ResultFull> }) {
               <th className="hidden px-2.5 py-3 sm:px-4 font-normal lg:table-cell">{t.colQubits}</th>
               <th className="hidden px-2.5 py-3 sm:px-4 text-right font-normal sm:table-cell">{t.colTwoQ}</th>
               <th className="hidden w-[22%] px-2.5 py-3 sm:px-4 font-normal md:table-cell" aria-hidden />
-              <th className="px-2.5 py-3 sm:px-4 text-right font-normal" title={t.modelHint}>
-                {t.colPredicted}
-              </th>
+              <Tooltip text={t.modelHint}>
+                <th className="px-2.5 py-3 sm:px-4 text-right font-normal">
+                  {t.colPredicted}
+                </th>
+              </Tooltip>
               <th className="px-2.5 py-3 sm:px-4 text-right font-normal">{t.colMeasured}</th>
               <th className="px-2.5 py-3 sm:px-4 text-right font-normal">{t.colGap}</th>
             </tr>
@@ -79,9 +84,11 @@ function Table({ run }: { run: Run<ResultFull> }) {
             {run.results.map((r) => (
               <tr key={r.name} className="border-t border-line">
                 <td className="num px-2.5 py-2 sm:px-4 text-xs whitespace-nowrap text-ink">{r.name}</td>
-                <td className="num hidden max-w-[14rem] truncate px-2.5 py-2 sm:px-4 text-xs text-ink-secondary lg:table-cell" title={r.qubits.join(', ')}>
-                  {r.qubits.join(' ')}
-                </td>
+                <Tooltip text={r.qubits.join(', ')}>
+                  <td className="num hidden max-w-[14rem] truncate px-2.5 py-2 sm:px-4 text-xs text-ink-secondary lg:table-cell">
+                    {r.qubits.join(' ')}
+                  </td>
+                </Tooltip>
                 <td className="num hidden px-2.5 py-2 sm:px-4 text-right text-[0.8125rem] sm:table-cell">{r.two_q_gates}</td>
                 <td className="hidden px-2.5 py-2 sm:px-4 md:table-cell">
                   <span className="grid gap-1">
@@ -185,12 +192,14 @@ export function Probes({ device, onDeviceChange }: { device?: string | null; onD
           <Verdict run={latest} />
           <Panel className="grid gap-6 p-4 sm:p-6">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-ink-secondary">
-              <span className="inline-flex items-center gap-2" title={t.modelHint}>
-                <svg width="22" height="8" aria-hidden>
-                  <line x1="0" x2="22" y1="4" y2="4" stroke="var(--probe-predicted)" strokeWidth="1.5" strokeDasharray="5 4" />
-                </svg>
-                {t.predicted}
-              </span>
+              <Tooltip text={t.modelHint}>
+                <span className="inline-flex items-center gap-2">
+                  <svg width="22" height="8" aria-hidden>
+                    <line x1="0" x2="22" y1="4" y2="4" stroke="var(--probe-predicted)" strokeWidth="1.5" strokeDasharray="5 4" />
+                  </svg>
+                  {t.predicted}
+                </span>
+              </Tooltip>
               <span className="inline-flex items-center gap-2">
                 <svg width="22" height="10" aria-hidden>
                   <line x1="0" x2="22" y1="5" y2="5" stroke={`var(--probe-${latest.source})`} strokeWidth="2" />

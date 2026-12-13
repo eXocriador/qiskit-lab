@@ -1,6 +1,7 @@
 import { Meter } from '../../ui';
 import type { Comparison, Row } from './logic';
 import { share } from './logic';
+import { Tooltip } from '../../ui/tooltip';
 
 interface Props {
   cmp: Comparison;
@@ -42,18 +43,20 @@ function OutcomeRow({ row, max, locale, labels, noiseOnly }: { row: Row; max: nu
     ? `${row.key}: ${labels.noisy} ${share(row.noisy, locale)}`
     : `${row.key}: ${labels.ideal} ${share(row.ideal, locale)}, ${labels.noisy} ${share(row.noisy, locale)}`;
   return (
-    <div className="num grid grid-cols-[minmax(2.5rem,auto)_1fr_3.5rem] items-center gap-x-3 text-[0.78125rem]" title={tip}>
-      <span aria-hidden className="max-w-[11ch] truncate sm:max-w-none">{row.key}</span>
-      <div className="grid gap-1" aria-hidden>
-        {!noiseOnly && <Meter value={row.ideal / max} tone="ref" className="h-2" />}
-        <Meter value={row.noisy / max} className="h-2" />
+    <Tooltip text={tip}>
+      <div className="num grid grid-cols-[minmax(2.5rem,auto)_1fr_3.5rem] items-center gap-x-3 text-[0.78125rem]">
+        <span aria-hidden className="max-w-[11ch] truncate sm:max-w-none">{row.key}</span>
+        <div className="grid gap-1" aria-hidden>
+          {!noiseOnly && <Meter value={row.ideal / max} tone="ref" className="h-2" />}
+          <Meter value={row.noisy / max} className="h-2" />
+        </div>
+        <div aria-hidden className="grid text-right leading-[0.9375rem]">
+          {!noiseOnly && <span className="text-ink-tertiary">{share(row.ideal, locale)}</span>}
+          <span>{share(row.noisy, locale)}</span>
+        </div>
+        <span className="sr-only">{tip}</span>
       </div>
-      <div aria-hidden className="grid text-right leading-[0.9375rem]">
-        {!noiseOnly && <span className="text-ink-tertiary">{share(row.ideal, locale)}</span>}
-        <span>{share(row.noisy, locale)}</span>
-      </div>
-      <span className="sr-only">{tip}</span>
-    </div>
+    </Tooltip>
   );
 }
 
