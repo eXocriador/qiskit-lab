@@ -3,7 +3,8 @@ import { Tag } from '../../ui';
 import { useState } from 'react';
 import { LOCALE, useLang } from '../../i18n';
 import { useT } from './i18n';
-import { CHEM_ACCURACY, decades, errorDomain, fmtInt, fmtMha, logScale, pct, type MethodKey, type Row } from './logic';
+import { formatNumber } from '../../ui/format';
+import { CHEM_ACCURACY, decades, errorDomain, fmtMha, logScale, pct, type MethodKey, type Row } from './logic';
 
 /** Methods told apart by form: classical baselines are squares, SQD sources circles; the real chip is the signal. */
 export function Mark({ method, hollow, className }: { method: MethodKey; hollow?: boolean; className?: string }) {
@@ -93,7 +94,7 @@ export function ErrorChart({ rows }: { rows: Row[] }) {
                 )}
                 {hover === r.key && r.run && pos !== null && (
                   <TooltipBody pos={pos} lines={[
-                    `${t.colSubspace}: ${fmtInt(r.run.subspace_dim, locale)} (${pct(r.run.subspace_dim, r.run.fci_dim)}% ${t.ofFull})`,
+                    `${t.colSubspace}: ${formatNumber(r.run.subspace_dim)} (${pct(r.run.subspace_dim, r.run.fci_dim)}% ${t.ofFull})`,
                     `${t.colValid}: ${(100 * r.run.valid_fraction).toFixed(1)}%`,
                     `${t.energyHa}: ${r.run.energy.sqd.toFixed(6)}`,
                   ]} />

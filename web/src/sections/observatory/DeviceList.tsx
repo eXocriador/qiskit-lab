@@ -92,7 +92,6 @@ function MapColumn({ row }: { row: DeviceRow }) {
 
 function Other({ row, onOpen, onPrefetch }: { row: DeviceRow; onOpen: (name: string) => void; onPrefetch: (name: string) => void }) {
   const m = useMachinesT();
-  const locale = useLocale();
   const spec = useSpec();
   const twoQ = oneIn(row.summary.two_q_error);
   return (
