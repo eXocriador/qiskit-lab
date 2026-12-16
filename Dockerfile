@@ -10,12 +10,12 @@
 # the Debian codename (trixie): a bare `python:3.14-slim` would move to the next Debian release on its own.
 
 # Tool images, as named stages so Dependabot sees and bumps them like any base image.
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09 AS uv
 FROM ghcr.io/amacneil/dbmate:2.39.0@sha256:cf738768465232029c7f74bf0512f8e7d3a50e074ee59dcdc36843b5916b46a4 AS dbmate
 
 # ── frontend (SPA) ──────────────────────────────────────────────────────────
 # A separate package in web/ with its own lock: Node lives only in these stages, the runtime takes dist/.
-FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS web-deps
+FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS web-deps
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -32,7 +32,7 @@ COPY web/ .
 RUN npm run typecheck && npm run lint && npm test && touch /tmp/web-checked
 
 # ── shared base: user, dependencies from the lock ──────────────────────────
-FROM python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS base
+FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS base
 # UV_COMPILE_BYTECODE=1 matters for non-root: the process cannot write `.pyc` into site-packages, so the modules are
 # compiled at build time instead of in memory on every start.
 ENV PYTHONUNBUFFERED=1 \
